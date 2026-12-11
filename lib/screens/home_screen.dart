@@ -5,7 +5,6 @@ import '../app_theme.dart';
 import '../controllers/host_controller.dart';
 import '../controllers/player_controller.dart';
 import '../controllers/race_controller.dart';
-import '../services/auth_service.dart';
 import '../widgets/animations.dart';
 import 'host_setup_screen.dart';
 import 'player_join_screen.dart';
@@ -38,93 +37,92 @@ class HomeScreen extends StatelessWidget {
         automaticallyImplyLeading: false,
       ),
       body: SafeArea(
-        child: CustomScrollView(
-          slivers: [
-            SliverToBoxAdapter(
-              child: _Hero(),
-            ),
-            SliverToBoxAdapter(
-              child: Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
-                child: FadeSlideIn(
-                  delay: const Duration(milliseconds: 260),
-                  child: const _SoloCard(),
-                ),
-              ),
-            ),
-            SliverToBoxAdapter(
-              child: Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
-                child: FadeSlideIn(
-                  delay: const Duration(milliseconds: 340),
-                  child: const _SectionLabel('Play with friends'),
-                ),
-              ),
-            ),
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 24),
-                child: FadeSlideIn(
-                  delay: const Duration(milliseconds: 400),
-                  child: _RoleCard(
-                    label: 'Host a New Game',
-                    description:
-                        'Pick a secret number and a range, then invite a friend to guess it.',
-                    icon: Icons.lock_outline,
-                    accent: AppTheme.deepTeal,
-                    onTap: () => _goToHostSetup(context),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 960),
+            child: CustomScrollView(
+              slivers: [
+                const SliverToBoxAdapter(child: _Hero()),
+                const SliverToBoxAdapter(
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(24, 8, 24, 8),
+                    child: FadeSlideIn(
+                      delay: Duration(milliseconds: 260),
+                      child: _SoloCard(),
+                    ),
                   ),
                 ),
-              ),
-            ),
-            const SliverToBoxAdapter(child: SizedBox(height: 12)),
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 24),
-                child: FadeSlideIn(
-                  delay: const Duration(milliseconds: 430),
-                  child: _RoleCard(
-                    label: 'Host a Race',
-                    description:
-                        'Set a secret, then 2-5 players race to guess it first. Everyone guesses at the same time.',
-                    icon: Icons.groups,
-                    accent: AppTheme.brightCyan,
-                    onTap: () => _goToRaceHostSetup(context),
+                const SliverToBoxAdapter(
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(24, 18, 24, 10),
+                    child: FadeSlideIn(
+                      delay: Duration(milliseconds: 340),
+                      child: _SectionLabel('Play with friends'),
+                    ),
                   ),
                 ),
-              ),
-            ),
-            const SliverToBoxAdapter(child: SizedBox(height: 12)),
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 24),
-                child: FadeSlideIn(
-                  delay: const Duration(milliseconds: 460),
-                  child: _RoleCard(
-                    label: 'Join a Game',
-                    description:
-                        'Enter the 6-character code your friend gave you and start guessing.',
-                    icon: Icons.key,
-                    accent: AppTheme.brightCyan,
-                    onTap: () => _goToPlayerJoin(context),
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 24),
+                    child: FadeSlideIn(
+                      delay: const Duration(milliseconds: 400),
+                      child: _RoleCard(
+                        label: 'Host a New Game',
+                        description:
+                            'Pick a secret number and invite a friend.',
+                        icon: Icons.lock_outline,
+                        accent: AppTheme.deepTeal,
+                        onTap: () => _goToHostSetup(context),
+                      ),
+                    ),
                   ),
                 ),
-              ),
-            ),
-            SliverToBoxAdapter(
-              child: Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
-                child: FadeSlideIn(
-                  delay: const Duration(milliseconds: 520),
-                  child: const _HowItWorksCard(),
+                const SliverToBoxAdapter(child: SizedBox(height: 12)),
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 24),
+                    child: FadeSlideIn(
+                      delay: const Duration(milliseconds: 430),
+                      child: _RoleCard(
+                        label: 'Host a Race',
+                        description:
+                            'Race 2–5 players to find the secret first.',
+                        icon: Icons.groups,
+                        accent: AppTheme.brightCyan,
+                        onTap: () => _goToRaceHostSetup(context),
+                      ),
+                    ),
+                  ),
                 ),
-              ),
+                const SliverToBoxAdapter(child: SizedBox(height: 12)),
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 24),
+                    child: FadeSlideIn(
+                      delay: const Duration(milliseconds: 460),
+                      child: _RoleCard(
+                        label: 'Join a Game',
+                        description: 'Enter your friend’s 6-character code.',
+                        icon: Icons.key,
+                        accent: AppTheme.brightCyan,
+                        onTap: () => _goToPlayerJoin(context),
+                      ),
+                    ),
+                  ),
+                ),
+                const SliverToBoxAdapter(
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(24, 22, 24, 8),
+                    child: FadeSlideIn(
+                      delay: Duration(milliseconds: 520),
+                      child: _HowItWorksCard(),
+                    ),
+                  ),
+                ),
+                const SliverToBoxAdapter(child: SizedBox(height: 32)),
+              ],
             ),
-            const SliverToBoxAdapter(child: SizedBox(height: 32)),
-          ],
+          ),
         ),
       ),
     );
@@ -181,8 +179,7 @@ class _ProfileChip extends StatelessWidget {
           },
           borderRadius: BorderRadius.circular(20),
           child: Padding(
-            padding:
-                const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -207,17 +204,20 @@ class _ProfileChip extends StatelessWidget {
                     size: 22,
                   ),
                 const SizedBox(width: 6),
-                Text(
-                  isGuest ? 'Guest' : displayName,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 14,
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 150),
+                  child: Text(
+                    isGuest ? 'Guest' : displayName,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 14,
+                    ),
                   ),
                 ),
                 const SizedBox(width: 2),
-                const Icon(Icons.chevron_right,
-                    color: Colors.white, size: 18),
+                const Icon(Icons.chevron_right, color: Colors.white, size: 18),
               ],
             ),
           ),
@@ -229,38 +229,46 @@ class _ProfileChip extends StatelessWidget {
 
 /// The top of the home screen: the app icon, the title, and the intro.
 class _Hero extends StatelessWidget {
+  const _Hero();
+
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 24, 24, 8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      padding: const EdgeInsets.fromLTRB(24, 28, 24, 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          FadeSlideIn(
+          const FadeSlideIn(
             child: _AppIconBadge(),
           ),
-          const SizedBox(height: 24),
-          FadeSlideIn(
-            delay: const Duration(milliseconds: 100),
-            child: Text(
-              'Guess My Number',
-              style: Theme.of(context).textTheme.displaySmall?.copyWith(
-                    fontWeight: FontWeight.w800,
-                    color: AppTheme.nearBlack,
-                    height: 1.1,
+          const SizedBox(width: 18),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                FadeSlideIn(
+                  delay: const Duration(milliseconds: 100),
+                  child: Text(
+                    'Ready to guess?',
+                    style: Theme.of(context).textTheme.headlineLarge?.copyWith(
+                          fontWeight: FontWeight.w800,
+                          color: AppTheme.nearBlack,
+                          height: 1.1,
+                        ),
                   ),
-            ),
-          ),
-          const SizedBox(height: 10),
-          FadeSlideIn(
-            delay: const Duration(milliseconds: 180),
-            child: Text(
-              'A real-time guessing game. Hide a number, chase a secret, '
-              'or challenge today\'s puzzle solo.',
-              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                    color: AppTheme.mutedText,
-                    height: 1.55,
+                ),
+                const SizedBox(height: 8),
+                FadeSlideIn(
+                  delay: const Duration(milliseconds: 180),
+                  child: Text(
+                    'Choose a mode and start a new game.',
+                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                          color: AppTheme.mutedText,
+                          height: 1.45,
+                        ),
                   ),
+                ),
+              ],
             ),
           ),
         ],
@@ -271,6 +279,8 @@ class _Hero extends StatelessWidget {
 
 /// The app icon badge: a "?" on the teal-to-cyan gradient.
 class _AppIconBadge extends StatelessWidget {
+  const _AppIconBadge();
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -314,16 +324,25 @@ class _SectionLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(top: 8, bottom: 4),
-      child: Text(
-        text.toUpperCase(),
-        style: Theme.of(context).textTheme.labelMedium?.copyWith(
-              color: AppTheme.mutedText,
-              letterSpacing: 1.4,
-              fontWeight: FontWeight.w700,
-            ),
-      ),
+    return Row(
+      children: [
+        Text(
+          text.toUpperCase(),
+          style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                color: AppTheme.mutedText,
+                letterSpacing: 1.4,
+                fontWeight: FontWeight.w700,
+              ),
+        ),
+        const SizedBox(width: 12),
+        const Expanded(
+          child: Divider(
+            color: AppTheme.outlineVariant,
+            height: 1,
+            thickness: 1,
+          ),
+        ),
+      ],
     );
   }
 }
@@ -339,7 +358,7 @@ class _SoloCard extends StatelessWidget {
     return ScaleTap(
       onTap: () => _openSolo(context),
       child: Container(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
           gradient: const LinearGradient(
             begin: Alignment.topLeft,
@@ -349,8 +368,8 @@ class _SoloCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(20),
           boxShadow: [
             BoxShadow(
-              color: AppTheme.deepTeal.withValues(alpha: 0.35),
-              blurRadius: 20,
+              color: AppTheme.deepTeal.withValues(alpha: 0.28),
+              blurRadius: 18,
               offset: const Offset(0, 8),
             ),
           ],
@@ -358,14 +377,13 @@ class _SoloCard extends StatelessWidget {
         child: Row(
           children: [
             Container(
-              width: 52,
-              height: 52,
+              width: 50,
+              height: 50,
               decoration: BoxDecoration(
                 color: Colors.white.withValues(alpha: 0.18),
                 borderRadius: BorderRadius.circular(14),
               ),
-              child: const Icon(Icons.computer,
-                  color: Colors.white, size: 28),
+              child: const Icon(Icons.computer, color: Colors.white, size: 28),
             ),
             const SizedBox(width: 16),
             Expanded(
@@ -381,7 +399,7 @@ class _SoloCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'Daily Challenge or free practice against the computer.',
+                    'Daily challenge or free practice against the computer.',
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: Colors.white.withValues(alpha: 0.92),
                       height: 1.4,
@@ -426,10 +444,10 @@ class _RoleCard extends StatelessWidget {
     return ScaleTap(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(18),
           border: Border.all(color: AppTheme.outlineVariant, width: 1),
           boxShadow: const [
             BoxShadow(
@@ -445,10 +463,10 @@ class _RoleCard extends StatelessWidget {
               width: 52,
               height: 52,
               decoration: BoxDecoration(
-                color: accent,
+                color: accent.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(14),
               ),
-              child: Icon(icon, color: Colors.white, size: 26),
+              child: Icon(icon, color: accent, size: 26),
             ),
             const SizedBox(width: 16),
             Expanded(
@@ -475,7 +493,7 @@ class _RoleCard extends StatelessWidget {
             ),
             const SizedBox(width: 8),
             Icon(Icons.chevron_right,
-                color: accent.withValues(alpha: 0.7), size: 28),
+                color: accent.withValues(alpha: 0.75), size: 28),
           ],
         ),
       ),
@@ -502,7 +520,7 @@ class _HowItWorksCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(Icons.lightbulb_outline,
+              const Icon(Icons.lightbulb_outline,
                   color: AppTheme.brightCyan, size: 22),
               const SizedBox(width: 8),
               Text(
@@ -515,25 +533,25 @@ class _HowItWorksCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 16),
-          _HowItem(
+          const _HowItem(
             number: '1',
             text:
                 'Solo: race the Daily Challenge or practice freely against the computer.',
           ),
           const SizedBox(height: 12),
-          _HowItem(
+          const _HowItem(
             number: '2',
             text:
                 'With friends: the host hides a number and shares a 6-letter code.',
           ),
           const SizedBox(height: 12),
-          _HowItem(
+          const _HowItem(
             number: '3',
             text:
                 'Guessers get feedback after every try - "too low" or "too high" - and the safe range narrows.',
           ),
           const SizedBox(height: 12),
-          _HowItem(
+          const _HowItem(
             number: '4',
             text:
                 'Find the secret before your lives run out. Fewer guesses means a better score.',
