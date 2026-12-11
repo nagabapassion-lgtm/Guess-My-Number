@@ -688,28 +688,6 @@ class _EndGameDialogState extends State<_EndGameDialog>
         clipBehavior: Clip.none,
         alignment: Alignment.topCenter,
         children: [
-          // Confetti overlay — bursts from the top center when the
-          // relevant side wins.
-          if (widget.isWin)
-            Positioned(
-              top: -10,
-              child: ConfettiWidget(
-                confettiController: _confettiController,
-                blastDirection: math.pi / 2,
-                maxBlastForce: 12,
-                minBlastForce: 6,
-                emissionFrequency: 0.4,
-                numberOfParticles: 18,
-                gravity: 0.15,
-                blastDirectionality: BlastDirectionality.directional,
-                colors: const [
-                  AppTheme.deepTeal,
-                  AppTheme.brightCyan,
-                  Color(0xFFFFD700),
-                  Colors.white,
-                ],
-              ),
-            ),
           // The dialog content
           FadeTransition(
             opacity: _opacity,
@@ -733,77 +711,99 @@ class _EndGameDialogState extends State<_EndGameDialog>
                       ),
                       child: Icon(headlineIcon, color: headlineColor, size: 40),
                     ),
-                const SizedBox(height: 18),
-                Text(
-                  headline,
-                  style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                        fontWeight: FontWeight.w800,
-                        color: headlineColor,
-                      ),
-                ),
-                const SizedBox(height: 10),
-                Text(
-                  detail,
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                        color: AppTheme.mutedText,
-                        height: 1.5,
-                      ),
-                ),
-                if (widget.revealedSecret != null) ...[
-                  const SizedBox(height: 16),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 18, vertical: 12),
-                    decoration: BoxDecoration(
-                      color: AppTheme.offWhite,
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(
-                          color: AppTheme.outlineVariant, width: 1),
+                    const SizedBox(height: 18),
+                    Text(
+                      headline,
+                      style:
+                          Theme.of(context).textTheme.headlineMedium?.copyWith(
+                                fontWeight: FontWeight.w800,
+                                color: headlineColor,
+                              ),
                     ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Text(
-                          'Secret was ',
-                          style: TextStyle(
+                    const SizedBox(height: 10),
+                    Text(
+                      detail,
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                             color: AppTheme.mutedText,
-                            fontSize: 14,
+                            height: 1.5,
+                          ),
+                    ),
+                    if (widget.revealedSecret != null) ...[
+                      const SizedBox(height: 16),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 18, vertical: 12),
+                        decoration: BoxDecoration(
+                          color: AppTheme.offWhite,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(
+                              color: AppTheme.outlineVariant, width: 1),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Text(
+                              'Secret was ',
+                              style: TextStyle(
+                                color: AppTheme.mutedText,
+                                fontSize: 14,
+                              ),
+                            ),
+                            Text(
+                              '${widget.revealedSecret}',
+                              style: AppTheme.inviteCodeStyle(
+                                  size: 24, color: AppTheme.nearBlack),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 24),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton(
+                            onPressed: widget.onBackHome,
+                            child: const Text('Back to Home'),
                           ),
                         ),
-                        Text(
-                          '${widget.revealedSecret}',
-                          style: AppTheme.inviteCodeStyle(
-                              size: 24, color: AppTheme.nearBlack),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: FilledButton(
+                            onPressed: widget.onNewGame,
+                            child: const Text('New Game'),
+                          ),
                         ),
                       ],
                     ),
-                  ),
-                ],
-                const SizedBox(height: 24),
-                Row(
-                  children: [
-                    Expanded(
-                      child: OutlinedButton(
-                        onPressed: widget.onBackHome,
-                        child: const Text('Back to Home'),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: FilledButton(
-                        onPressed: widget.onNewGame,
-                        child: const Text('New Game'),
-                      ),
-                    ),
                   ],
                 ),
-              ],
+              ),
             ),
           ),
-        ),
-      ),
-    ],
+          // Paint confetti above the dialog content.
+          if (widget.isWin)
+            Positioned(
+              top: -10,
+              child: ConfettiWidget(
+                confettiController: _confettiController,
+                blastDirection: math.pi / 2,
+                maxBlastForce: 12,
+                minBlastForce: 6,
+                emissionFrequency: 0.4,
+                numberOfParticles: 18,
+                gravity: 0.15,
+                blastDirectionality: BlastDirectionality.directional,
+                colors: const [
+                  AppTheme.deepTeal,
+                  AppTheme.brightCyan,
+                  Color(0xFFFFD700),
+                  Colors.white,
+                ],
+              ),
+            ),
+        ],
       ),
     );
   }

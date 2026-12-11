@@ -649,27 +649,6 @@ class _SoloEndDialogState extends State<_SoloEndDialog>
         clipBehavior: Clip.none,
         alignment: Alignment.topCenter,
         children: [
-          // Confetti overlay — bursts when the player wins.
-          if (widget.isWin)
-            Positioned(
-              top: -10,
-              child: ConfettiWidget(
-                confettiController: _confettiController,
-                blastDirection: math.pi / 2,
-                maxBlastForce: 12,
-                minBlastForce: 6,
-                emissionFrequency: 0.4,
-                numberOfParticles: 18,
-                gravity: 0.15,
-                blastDirectionality: BlastDirectionality.directional,
-                colors: const [
-                  AppTheme.deepTeal,
-                  AppTheme.brightCyan,
-                  Color(0xFFFFD700),
-                  Colors.white,
-                ],
-              ),
-            ),
           // The dialog content
           FadeTransition(
             opacity: _opacity,
@@ -698,121 +677,142 @@ class _SoloEndDialogState extends State<_SoloEndDialog>
                       headline,
                       style: theme.textTheme.headlineMedium?.copyWith(
                         fontWeight: FontWeight.w800,
-                    color: headlineColor,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                Text(
-                  widget.isWin
-                      ? 'You found the secret in ${widget.guessCount} '
-                          '${widget.guessCount == 1 ? 'guess' : 'guesses'} '
-                          '(${widget.durationSec}s).'
-                      : 'The secret was ${widget.secret}. '
-                          'You used all your lives.',
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.bodyLarge?.copyWith(
-                    color: AppTheme.mutedText,
-                    height: 1.5,
-                  ),
-                ),
-                const SizedBox(height: 24),
+                        color: headlineColor,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      widget.isWin
+                          ? 'You found the secret in ${widget.guessCount} '
+                              '${widget.guessCount == 1 ? 'guess' : 'guesses'} '
+                              '(${widget.durationSec}s).'
+                          : 'The secret was ${widget.secret}. '
+                              'You used all your lives.',
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.bodyLarge?.copyWith(
+                        color: AppTheme.mutedText,
+                        height: 1.5,
+                      ),
+                    ),
+                    const SizedBox(height: 24),
 
-                // --- Score submission (daily + win only) ---
-                if (widget.canSubmit) ...[
-                  TextField(
-                    controller: _nameController,
-                    decoration: const InputDecoration(
-                      hintText: 'Your name for the leaderboard',
-                      prefixIcon:
-                          Icon(Icons.person_outline, color: AppTheme.mutedText),
-                    ),
-                    textCapitalization: TextCapitalization.words,
-                    maxLength: 20,
-                  ),
-                  const SizedBox(height: 14),
-                  ScaleTap(
-                    onTap: _submitting ? null : _onSubmit,
-                    child: Container(
-                      height: 48,
-                      decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [AppTheme.brightCyan, AppTheme.deepTeal],
+                    // --- Score submission (daily + win only) ---
+                    if (widget.canSubmit) ...[
+                      TextField(
+                        controller: _nameController,
+                        decoration: const InputDecoration(
+                          hintText: 'Your name for the leaderboard',
+                          prefixIcon: Icon(Icons.person_outline,
+                              color: AppTheme.mutedText),
                         ),
-                        borderRadius: BorderRadius.circular(14),
+                        textCapitalization: TextCapitalization.words,
+                        maxLength: 20,
                       ),
-                      child: Center(
-                        child: _submitting
-                            ? const SizedBox(
-                                width: 22,
-                                height: 22,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2.4,
-                                  color: Colors.white,
-                                ),
-                              )
-                            : const Text(
-                                'Post my score',
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 14),
-                ] else if (widget.isDaily && widget.alreadySubmitted) ...[
-                  Text(
-                    'You already posted today. Come back tomorrow.',
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: AppTheme.mutedText,
-                    ),
-                  ),
-                  const SizedBox(height: 14),
-                ],
-
-                // --- Secondary actions ---
-                Row(
-                  children: [
-                    Expanded(
-                      child: OutlinedButton(
-                        onPressed: () => Navigator.of(context).pop(),
-                        child: const Text('Close'),
-                      ),
-                    ),
-                    if (widget.onViewLeaderboard != null) ...[
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: FilledButton(
-                          // Pop the dialog FIRST, then navigate - otherwise
-                          // the dialog stays stacked on top of the new route.
-                          onPressed: () {
-                            Navigator.of(context).pop();
-                            widget.onViewLeaderboard?.call();
-                          },
-                          child: const Text('Leaderboard'),
+                      const SizedBox(height: 14),
+                      ScaleTap(
+                        onTap: _submitting ? null : _onSubmit,
+                        child: Container(
+                          height: 48,
+                          decoration: BoxDecoration(
+                            gradient: const LinearGradient(
+                              colors: [AppTheme.brightCyan, AppTheme.deepTeal],
+                            ),
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          child: Center(
+                            child: _submitting
+                                ? const SizedBox(
+                                    width: 22,
+                                    height: 22,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2.4,
+                                      color: Colors.white,
+                                    ),
+                                  )
+                                : const Text(
+                                    'Post my score',
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                          ),
                         ),
                       ),
-                    ] else if (widget.onPlayAgain != null) ...[
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: FilledButton(
-                          onPressed: () {
-                            Navigator.of(context).pop();
-                            widget.onPlayAgain?.call();
-                          },
-                          child: const Text('Play Again'),
+                      const SizedBox(height: 14),
+                    ] else if (widget.isDaily && widget.alreadySubmitted) ...[
+                      Text(
+                        'You already posted today. Come back tomorrow.',
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: AppTheme.mutedText,
                         ),
                       ),
+                      const SizedBox(height: 14),
                     ],
+
+                    // --- Secondary actions ---
+                    Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton(
+                            onPressed: () => Navigator.of(context).pop(),
+                            child: const Text('Close'),
+                          ),
+                        ),
+                        if (widget.onViewLeaderboard != null) ...[
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: FilledButton(
+                              // Pop the dialog FIRST, then navigate - otherwise
+                              // the dialog stays stacked on top of the new route.
+                              onPressed: () {
+                                Navigator.of(context).pop();
+                                widget.onViewLeaderboard?.call();
+                              },
+                              child: const Text('Leaderboard'),
+                            ),
+                          ),
+                        ] else if (widget.onPlayAgain != null) ...[
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: FilledButton(
+                              onPressed: () {
+                                Navigator.of(context).pop();
+                                widget.onPlayAgain?.call();
+                              },
+                              child: const Text('Play Again'),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
                   ],
                 ),
-              ],
+              ),
             ),
           ),
-        ),
-      ),
-    ],
+          // Paint confetti above the dialog content.
+          if (widget.isWin)
+            Positioned(
+              top: -10,
+              child: ConfettiWidget(
+                confettiController: _confettiController,
+                blastDirection: math.pi / 2,
+                maxBlastForce: 12,
+                minBlastForce: 6,
+                emissionFrequency: 0.4,
+                numberOfParticles: 18,
+                gravity: 0.15,
+                blastDirectionality: BlastDirectionality.directional,
+                colors: const [
+                  AppTheme.deepTeal,
+                  AppTheme.brightCyan,
+                  Color(0xFFFFD700),
+                  Colors.white,
+                ],
+              ),
+            ),
+        ],
       ),
     );
   }
