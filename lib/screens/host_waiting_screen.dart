@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../app_theme.dart';
 import '../controllers/host_controller.dart';
+import '../services/share_service.dart';
 import '../widgets/animations.dart';
 import 'host_live_screen.dart';
 
@@ -159,6 +160,11 @@ class _InviteCodeCard extends StatelessWidget {
             ),
             const SizedBox(height: 20),
             _CopyButton(code: code),
+            const SizedBox(height: 10),
+            // Copy Invite Link button — copies a URL like
+            // https://guessmynumber-n-black.vercel.app/?join=ABC123
+            // so friends can just click instead of typing the code.
+            _CopyInviteLinkButton(code: code),
           ],
         ),
       ),
@@ -324,6 +330,43 @@ class _SettingsRow extends StatelessWidget {
               ),
         ),
       ],
+    );
+  }
+}
+
+/// Button that copies the invite LINK (not just the code) to the
+/// clipboard. The link format is:
+///   https://guessmynumber-n-black.vercel.app/?join=ABC123
+/// When a friend opens this URL, the app auto-navigates to the Join
+/// screen with the code pre-filled — no manual typing needed.
+class _CopyInviteLinkButton extends StatefulWidget {
+  final String code;
+
+  const _CopyInviteLinkButton({required this.code});
+
+  @override
+  State<_CopyInviteLinkButton> createState() => _CopyInviteLinkButtonState();
+}
+
+class _CopyInviteLinkButtonState extends State<_CopyInviteLinkButton> {
+  bool _justCopied = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return OutlinedButton.icon(
+      onPressed: () async {
+        final link = ShareService.buildInviteLink(widget.code);
+        await Clipboard.setData(ClipboardData(text: link));
+        setState(() => _justCopied = true);
+        Future.delayed(const Duration(seconds: 2), () {
+          if (mounted) setState(() => _justCopied = false);
+        });
+      },
+      icon: Icon(
+        _justCopied ? Icons.check : Icons.link,
+        size: 18,
+      ),
+      label: Text(_justCopied ? 'Link copied!' : 'Copy invite link'),
     );
   }
 }

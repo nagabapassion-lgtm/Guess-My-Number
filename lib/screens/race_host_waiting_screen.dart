@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../app_theme.dart';
 import '../controllers/race_controller.dart';
+import '../services/share_service.dart';
 import '../widgets/animations.dart';
 import '../widgets/ui_components.dart';
 import 'race_host_live_screen.dart';
@@ -164,6 +165,23 @@ class _RaceHostWaitingScreenState extends State<RaceHostWaitingScreen> {
                       ),
                     ],
                   ),
+                ),
+                const SizedBox(height: 10),
+                // Copy Invite Link button — copies a shareable URL
+                OutlinedButton.icon(
+                  onPressed: () async {
+                    final link = ShareService.buildInviteLink(room.id);
+                    await Clipboard.setData(ClipboardData(text: link));
+                    if (!context.mounted) return;
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Invite link copied! Share it with friends.'),
+                        duration: Duration(seconds: 2),
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.link, size: 18),
+                  label: const Text('Copy invite link'),
                 ),
                 const SizedBox(height: 20),
                 // Roster

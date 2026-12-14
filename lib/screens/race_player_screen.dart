@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../app_theme.dart';
 import '../controllers/race_controller.dart';
 import '../models/race_player.dart';
+import '../services/share_service.dart';
 import '../widgets/animations.dart';
 import '../widgets/range_bar.dart';
 import '../widgets/ui_components.dart';
@@ -616,6 +617,24 @@ class _RaceResultsDialog extends StatelessWidget {
               child: FilledButton(
                 onPressed: onLeave,
                 child: const Text('Back to Home'),
+              ),
+            ),
+            const SizedBox(height: 10),
+            // Share Result button
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                onPressed: () {
+                  final text = ShareService.buildRaceShareText(
+                    won: isWinner,
+                    position: null,
+                    guessCount: myGuessCount,
+                    winnerName: winnerName,
+                  );
+                  ShareService.shareText(text);
+                },
+                icon: const Icon(Icons.share, size: 18),
+                label: const Text('Share Result'),
               ),
             ),
           ],

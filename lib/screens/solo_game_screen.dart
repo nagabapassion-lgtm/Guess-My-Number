@@ -10,6 +10,7 @@ import '../models/feedback_type.dart';
 import '../services/bot_game_engine.dart';
 import '../services/daily_challenge_service.dart';
 import '../services/game_history_service.dart';
+import '../services/share_service.dart';
 import '../widgets/animations.dart';
 import '../widgets/range_bar.dart';
 import '../widgets/ui_components.dart';
@@ -213,6 +214,8 @@ class _SoloGameScreenState extends State<SoloGameScreen> {
         alreadySubmitted: _alreadySubmitted,
         onPlayAgain: isDaily ? null : _startNewGame,
         onViewLeaderboard: isDaily ? _openLeaderboard : null,
+        guesses: state.history.map((h) => h.feedback).toList(),
+        range: state.maxBound - state.minBound + 1,
       ),
     );
   }
@@ -591,6 +594,8 @@ class _SoloEndDialog extends StatefulWidget {
   final Future<void> Function(String displayName) onSubmitScore;
   final VoidCallback? onPlayAgain;
   final VoidCallback? onViewLeaderboard;
+  final List<FeedbackType> guesses;
+  final int range;
 
   const _SoloEndDialog({
     required this.isWin,
@@ -603,6 +608,8 @@ class _SoloEndDialog extends StatefulWidget {
     required this.onSubmitScore,
     this.onPlayAgain,
     this.onViewLeaderboard,
+    this.guesses = const [],
+    this.range = 100,
   });
 
   @override
@@ -782,8 +789,6 @@ class _SoloEndDialogState extends State<_SoloEndDialog>
                           const SizedBox(width: 12),
                           Expanded(
                             child: FilledButton(
-                              // Pop the dialog FIRST, then navigate - otherwise
-                              // the dialog stays stacked on top of the new route.
                               onPressed: () {
                                 Navigator.of(context).pop();
                                 widget.onViewLeaderboard?.call();
@@ -804,6 +809,26 @@ class _SoloEndDialogState extends State<_SoloEndDialog>
                           ),
                         ],
                       ],
+                    ),
+                    // --- Share Result button ---
+                    const SizedBox(height: 10),
+                    OutlinedButton.icon(
+                      onPressed: () {
+                        final text = widget.isDaily
+                            ? ShareService.buildDailyShareText(
+                                guesses: widget.guesses,
+                                guessCount: widget.guessCount,
+                                maxLives: GameConfig.dailyChallengeLives,
+                              )
+                            : ShareService.buildPracticeShareText(
+                                guesses: widget.guesses,
+                                guessCount: widget.guessCount,
+                                range: widget.range,
+                              );
+                        ShareService.shareText(text);
+                      },
+                      icon: const Icon(Icons.share, size: 18),
+                      label: const Text('Share Result'),
                     ),
                   ],
                 ),
