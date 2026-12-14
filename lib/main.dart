@@ -7,6 +7,8 @@ import 'package:flutter/material.dart';
 
 import 'app_theme.dart';
 import 'firebase_options.dart';
+import 'services/auth_service.dart';
+import 'services/deep_link_service.dart';
 import 'screens/home_screen.dart';
 import 'screens/sign_in_screen.dart';
 
@@ -118,7 +120,11 @@ class _AuthGate extends StatelessWidget {
           );
         }
         if (snapshot.hasData && snapshot.data != null) {
-          return const HomeScreen();
+          // Check for a deep link (?join=ABC123) in the URL. If found,
+          // pass it to the HomeScreen so it can auto-navigate to the
+          // Join screen with the code pre-filled.
+          final joinCode = DeepLinkService.getJoinCodeFromUrl();
+          return HomeScreen(initialJoinCode: joinCode);
         }
         return const SignInScreen();
       },

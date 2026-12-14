@@ -21,7 +21,12 @@ import 'race_player_screen.dart';
 /// shown inline under the fields. The code field is preserved on error
 /// so the user can fix a typo, and cleared on success.
 class PlayerJoinScreen extends StatefulWidget {
-  const PlayerJoinScreen({super.key});
+  /// If non-null, the code field is pre-filled with this value (from
+  /// a deep link ?join=ABC123). The user still needs to enter their
+  /// name and tap Join.
+  final String? initialCode;
+
+  const PlayerJoinScreen({super.key, this.initialCode});
 
   @override
   State<PlayerJoinScreen> createState() => _PlayerJoinScreenState();
@@ -39,9 +44,12 @@ class _PlayerJoinScreenState extends State<PlayerJoinScreen> {
   @override
   void initState() {
     super.initState();
+    // Pre-fill the code field if we were opened via a deep link.
+    if (widget.initialCode != null) {
+      _codeController.text = widget.initialCode!;
+    }
     // Pre-fill the name field with the user's saved username from
     // Firestore (falls back to Google display name, then 'Guest').
-    // The user can still edit it for this game.
     UserService().getDisplayName().then((name) {
       if (mounted && name.isNotEmpty) {
         setState(() => _nameController.text = name);

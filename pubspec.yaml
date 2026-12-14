@@ -11,15 +11,18 @@ dependencies:
   flutter:
     sdk: flutter
 
-  # Firebase — pinned to compatible versions for Flutter 3.47.
+  # Firebase
   firebase_core: ^3.6.0
   firebase_auth: ^5.3.1
   cloud_firestore: ^5.4.4
 
-  # UI: confetti animation for win celebrations (Batch A).
+  # UI: confetti animation for win celebrations.
   confetti: ^0.8.0
 
-  # Cupertino icons for iOS-style widgets (Flutter default).
+  # Share: native share sheet for emoji share cards (v2.5).
+  share_plus: ^10.1.2
+
+  # Cupertino icons
   cupertino_icons: ^1.0.8
 
 dev_dependencies:
@@ -29,6 +32,3 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
-
-  # NOTE: No google_fonts dependency. We use system fonts so the app
-  # works on networks where fonts.gstatic.com is blocked.

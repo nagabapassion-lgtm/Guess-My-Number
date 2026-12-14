@@ -124,8 +124,26 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // Daily Challenge attempts (NEW in v2.5 — fixes the "play again
+    // after losing" bug). Each player gets ONE attempt doc per day,
+    // written the moment the daily game ends (win OR lose). The
+    // hasPlayedToday() check reads this subcollection.
+    match /dailyChallenge/{dateStr}/attempts/{uid} {
+      allow read: if request.auth != null;
+
+      allow create: if request.auth != null
+        && uid == request.auth.uid
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.result is string
+        && (request.resource.data.result == 'won'
+            || request.resource.data.result == 'lost');
+
+      allow update: if false;
+      allow delete: if false;
+    }
+
     // ----------------------------------------------------------------
-    // User profiles (NEW in v2.2)
+    // User profiles (v2.2)
     //
     // users/{uid}:
     //   username:      string (1..24 chars) — editable display name

@@ -73,25 +73,26 @@ class _SoloGameScreenState extends State<SoloGameScreen> {
     }
   }
 
-  /// Check if the user has already submitted today's Daily Challenge.
-  /// If yes, set _alreadySubmitted = true (the UI shows a "come back
-  /// tomorrow" screen instead of the game). If no, start a fresh game.
+  /// Check if the user has already PLAYED today's Daily Challenge
+  /// (win OR lose). If yes, show the "come back tomorrow" screen.
+  /// If no, start a fresh game.
   Future<void> _checkSubmittedThenStart() async {
     try {
-      final submitted = await _dailyService.hasSubmittedToday();
+      final played = await _dailyService.hasPlayedToday();
       if (!mounted) return;
       setState(() {
-        _alreadySubmitted = submitted;
+        _alreadySubmitted = played;
         _checkingSubmitted = false;
       });
-      if (!submitted) {
+      if (!played) {
         // Only start the game if the user hasn't played today.
         _startNewGame();
       }
     } catch (_) {
-      // Offline or auth not ready: default to "not submitted yet"
-      // and start the game. Submitting will surface a friendly error
-      // if it turns out they already have an entry today.
+      // Offline or auth not ready: default to "not played yet"
+      // and start the game. The recordAttempt call when the game
+      // ends will surface a friendly error if it turns out they
+      // already played today.
       if (!mounted) return;
       setState(() {
         _alreadySubmitted = false;
@@ -166,6 +167,24 @@ class _SoloGameScreenState extends State<SoloGameScreen> {
         result: state.isWon ? 'won' : 'lost',
         durationSec: DateTime.now().difference(_startedAt).inSeconds,
       );
+
+      // Daily Challenge: record the attempt (win OR lose) so the
+      // player can't play again today. This is the fix for the
+      // "play unlimited times after losing" bug.
+      if (isDaily) {
+        _dailyService.recordAttempt(
+          won: state.isWon,
+          guessCount: state.guessCount,
+          durationSec: DateTime.now().difference(_startedAt).inSeconds,
+        ).then((_) {
+          if (mounted) setState(() => _alreadySubmitted = true);
+        }).catchError((_) {
+          // Best-effort: if the attempt record fails (e.g. rules),
+          // the player might be able to play again — but the
+          // submitScore flow will still catch duplicates on win.
+        });
+      }
+
       // Game just ended: brief delay so the last feedback is visible,
       // then show the end dialog.
       Future.delayed(const Duration(milliseconds: 500), () {

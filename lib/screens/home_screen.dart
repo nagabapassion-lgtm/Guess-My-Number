@@ -5,6 +5,7 @@ import '../app_theme.dart';
 import '../controllers/host_controller.dart';
 import '../controllers/player_controller.dart';
 import '../controllers/race_controller.dart';
+import '../services/share_service.dart';
 import '../widgets/animations.dart';
 import 'host_setup_screen.dart';
 import 'player_join_screen.dart';
@@ -24,8 +25,39 @@ import 'solo_setup_screen.dart';
 ///
 /// The AppBar shows a profile chip on the right: tap it to open the
 /// Profile screen (where you can edit your username and sign out).
-class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key});
+class HomeScreen extends StatefulWidget {
+  /// If non-null, the app was opened via a deep link (?join=ABC123).
+  /// The home screen auto-navigates to the Join screen with this code
+  /// pre-filled after the first frame.
+  final String? initialJoinCode;
+
+  const HomeScreen({super.key, this.initialJoinCode});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  bool _deepLinkHandled = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // If we were opened via a deep link (?join=ABC123), auto-navigate
+    // to the Join screen with the code pre-filled.
+    if (widget.initialJoinCode != null && !_deepLinkHandled) {
+      _deepLinkHandled = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        PlayerController.instance.leaveRoom();
+        Navigator.of(context).push(
+          AppTheme.pageRoute(PlayerJoinScreen(
+            initialCode: widget.initialJoinCode,
+          )),
+        );
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {

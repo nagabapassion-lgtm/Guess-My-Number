@@ -4,7 +4,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import '../game_config.dart';
 import 'bot_game_engine.dart';
 
-/// Reads and writes the Daily Challenge leaderboard.
+/// Reads and writes the Daily Challenge leaderboard + attempts.
 ///
 /// Schema:
 ///   dailyChallenge/{dateStr}/entries/{uid}
@@ -14,16 +14,25 @@ import 'bot_game_engine.dart';
 ///     durationSec:  number    - how long the win took (tie-breaker)
 ///     submittedAt:  timestamp
 ///
-/// The daily document (e.g. dailyChallenge/2026-10-23) has no fields of
-/// its own - the entries subcollection is the whole story. This keeps
-/// reads cheap: we only ever query the subcollection, ordered by
-/// guessCount, limited to the top 50.
+///   dailyChallenge/{dateStr}/attempts/{uid}   (NEW in v2.5)
+///     uid:          string
+///     result:       string    - "won" | "lost"
+///     guessCount:   number
+///     durationSec:  number
+///     attemptedAt:  timestamp
+///
+/// The attempts subcollection is the KEY to fixing the "play unlimited
+/// times after losing" bug. Previously, hasSubmittedToday() only
+/// checked the entries subcollection — which only got a doc when the
+/// player WON and submitted. Losses were never recorded, so the player
+/// could play again after losing.
+///
+/// Now, the moment the daily game ends (win OR lose), we write an
+/// attempt doc. hasSubmittedToday() checks for EITHER an attempt OR
+/// an entry — so one play per day, regardless of outcome.
 class DailyChallengeService {
   final FirebaseFirestore _db = FirebaseFirestore.instance;
 
-  /// Sign in anonymously (reuses the existing session when present) so
-  /// every submission has a uid. Safe to call repeatedly - if a user
-  /// is already signed in, this returns the same user.
   Future<String> _ensureUid() async {
     var user = FirebaseAuth.instance.currentUser;
     if (user == null) {
@@ -36,9 +45,44 @@ class DailyChallengeService {
     return user.uid;
   }
 
-  /// Submit today's winning score. Throws with a friendly message if
-  /// the player has already submitted today (entries are immutable -
-  /// your first win is your score, Wordle style).
+  /// Record that the player attempted today's challenge. Called the
+  /// moment the daily game ends — win OR lose. This is what prevents
+  /// the "play again after losing" bug.
+  ///
+  /// Idempotent: if an attempt doc already exists for today, this
+  /// is a no-op (the player already played).
+  Future<void> recordAttempt({
+    required bool won,
+    required int guessCount,
+    required int durationSec,
+  }) async {
+    final uid = await _ensureUid();
+    final dateStr = dailyChallengeDateKey(DateTime.now());
+
+    final attemptRef = _db
+        .collection('dailyChallenge')
+        .doc(dateStr)
+        .collection('attempts')
+        .doc(uid);
+
+    final existing = await attemptRef.get();
+    if (existing.exists) {
+      // Already attempted today — no-op. Don't overwrite the first
+      // attempt's data.
+      return;
+    }
+
+    await attemptRef.set({
+      'uid': uid,
+      'result': won ? 'won' : 'lost',
+      'guessCount': guessCount,
+      'durationSec': durationSec,
+      'attemptedAt': FieldValue.serverTimestamp(),
+    });
+  }
+
+  /// Submit today's winning score to the leaderboard. Throws with a
+  /// friendly message if the player has already submitted today.
   Future<void> submitScore({
     required String displayName,
     required int guessCount,
@@ -67,32 +111,40 @@ class DailyChallengeService {
     });
   }
 
-  /// Whether the signed-in player has already submitted today.
-  /// Returns false when there is no signed-in user yet (they simply
-  /// have not played).
-  Future<bool> hasSubmittedToday() async {
+  /// Whether the signed-in player has already PLAYED today (attempted,
+  /// regardless of win/lose). This is the gate that prevents unlimited
+  /// plays. Checks the attempts subcollection first (set the moment
+  /// the game ends), then falls back to entries (for backward compat
+  /// with players who played before v2.5).
+  Future<bool> hasPlayedToday() async {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) return false;
     final dateStr = dailyChallengeDateKey(DateTime.now());
-    final snapshot = await _db
+
+    // Check attempts first (v2.5+).
+    final attemptSnapshot = await _db
+        .collection('dailyChallenge')
+        .doc(dateStr)
+        .collection('attempts')
+        .doc(user.uid)
+        .get();
+    if (attemptSnapshot.exists) return true;
+
+    // Fall back to entries (pre-v2.5 backward compat).
+    final entrySnapshot = await _db
         .collection('dailyChallenge')
         .doc(dateStr)
         .collection('entries')
         .doc(user.uid)
         .get();
-    return snapshot.exists;
+    return entrySnapshot.exists;
   }
 
+  /// Legacy alias for hasPlayedToday — kept for backward compat with
+  /// any code that still calls hasSubmittedToday().
+  Future<bool> hasSubmittedToday() async => hasPlayedToday();
+
   /// The top entries for today, best (fewest guesses) first.
-  /// Limited to the configured cap to keep reads inside the free tier.
-  ///
-  /// We ensure an anonymous uid before subscribing because the
-  /// Firestore rules require `request.auth != null` on every read.
-  /// On a cold start the app's bootstrap sign-in may not have
-  /// completed by the time the leaderboard screen mounts, which
-  /// would otherwise surface as a permission-denied error. The
-  /// StreamBuilder turns any remaining error (e.g. rules not yet
-  /// deployed) into a tappable Retry card - see the screen.
   Stream<List<DailyLeaderboardEntry>> watchTodayTop() async* {
     await _ensureUid();
     final dateStr = dailyChallengeDateKey(DateTime.now());
@@ -107,7 +159,6 @@ class DailyChallengeService {
             query.docs.map(DailyLeaderboardEntry.fromFirestore).toList());
   }
 
-  /// Read the leaderboard once (used for quick checks without a stream).
   Future<List<DailyLeaderboardEntry>> getTodayTop() async {
     await _ensureUid();
     final dateStr = dailyChallengeDateKey(DateTime.now());
@@ -122,7 +173,6 @@ class DailyChallengeService {
   }
 }
 
-/// One row on the daily leaderboard.
 class DailyLeaderboardEntry {
   final String uid;
   final String displayName;
